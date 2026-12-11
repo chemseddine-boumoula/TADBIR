@@ -7,8 +7,11 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.persistence.models import (
+    AllocationResult,
+    AllocationRun,
     AssetServiceLink,
     DatasetFile,
+    Decision,
     ModelInference,
     Observation,
     Scenario,
@@ -302,3 +305,52 @@ class ScenarioRepository(BaseRepository[Scenario]):
         """Attach a ScenarioInput row."""
         self.db.add(scenario_input)
         return scenario_input
+
+
+class AllocationRepository(BaseRepository[AllocationRun]):
+    """Repository for persisted allocation comparison runs and sector results."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, AllocationRun)
+
+    def get_with_results(self, run_id: int) -> AllocationRun | None:
+        """Fetch an AllocationRun with its AllocationResult rows."""
+        stmt = (
+            select(AllocationRun)
+            .options(selectinload(AllocationRun.results))
+            .where(AllocationRun.id == run_id)
+        )
+        return self.db.scalar(stmt)
+
+    def add_results(self, run: AllocationRun, results: list[AllocationResult]) -> None:
+        """Attach AllocationResult rows to a flushed AllocationRun."""
+        for row in results:
+            run.results.append(row)
+        self.db.flush()
+
+
+class DecisionRepository(BaseRepository[Decision]):
+    """Repository for persisted human water-allocation decisions."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Decision)
+
+    def list_filtered(
+        self,
+        *,
+        wilaya_code: str | None = None,
+        scenario_id: int | None = None,
+        allocation_run_id: int | None = None,
+        decision_status: str | None = None,
+    ) -> list[Decision]:
+        """List decisions ordered newest first with optional filters."""
+        stmt = select(Decision).order_by(Decision.created_at.desc(), Decision.id.desc())
+        if wilaya_code is not None:
+            stmt = stmt.where(Decision.wilaya_code == wilaya_code)
+        if scenario_id is not None:
+            stmt = stmt.where(Decision.scenario_id == scenario_id)
+        if allocation_run_id is not None:
+            stmt = stmt.where(Decision.allocation_run_id == allocation_run_id)
+        if decision_status is not None:
+            stmt = stmt.where(Decision.decision_status == decision_status)
+        return list(self.db.scalars(stmt).all())
