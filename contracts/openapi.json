@@ -1,0 +1,5118 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TADBIR Backend",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "description": "Return service and database readiness status.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "tags": [
+          "overview"
+        ],
+        "summary": "National Overview",
+        "description": "Return national totals and 69-wilaya overview for the requested layer.",
+        "operationId": "get_overview_api_v1_overview_get",
+        "parameters": [
+          {
+            "name": "layer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Layer: coverage, storage, demand, or assets",
+              "default": "coverage",
+              "title": "Layer"
+            },
+            "description": "Layer: coverage, storage, demand, or assets"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wilayas": {
+      "get": {
+        "tags": [
+          "wilayas"
+        ],
+        "summary": "List All 69 Wilayas",
+        "description": "Return summary metrics for all 69 wilayas.",
+        "operationId": "list_wilayas_api_v1_wilayas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WilayaListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wilayas/{code}": {
+      "get": {
+        "tags": [
+          "wilayas"
+        ],
+        "summary": "Get Wilaya Profile",
+        "description": "Return detailed profile and water-resource breakdown for one wilaya ('01'-'69').",
+        "operationId": "get_wilaya_api_v1_wilayas__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WilayaProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geo/wilayas": {
+      "get": {
+        "tags": [
+          "geo"
+        ],
+        "summary": "Get Wilayas GeoJSON",
+        "description": "Return GeoJSON FeatureCollection for all 69 wilayas.",
+        "operationId": "get_wilayas_geo_api_v1_geo_wilayas_get",
+        "parameters": [
+          {
+            "name": "layer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Metric layer embedded in feature properties",
+              "default": "coverage",
+              "title": "Layer"
+            },
+            "description": "Metric layer embedded in feature properties"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoWilayasResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assets": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "List Water Assets",
+        "description": "List water assets optionally filtered by wilaya and role ('hosted' or 'serves').",
+        "operationId": "list_assets_api_v1_assets_get",
+        "parameters": [
+          {
+            "name": "wilaya",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Wilaya code ('01'-'69')",
+              "title": "Wilaya"
+            },
+            "description": "Wilaya code ('01'-'69')"
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter role: hosted or serves",
+              "title": "Role"
+            },
+            "description": "Filter role: hosted or serves"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demand": {
+      "get": {
+        "tags": [
+          "demand"
+        ],
+        "summary": "Get Wilaya Monthly Demand",
+        "description": "Return monthly water demand by sector for a wilaya and period range.",
+        "operationId": "get_demand_api_v1_demand_get",
+        "parameters": [
+          {
+            "name": "wilaya",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Wilaya code ('01'-'69')",
+              "title": "Wilaya"
+            },
+            "description": "Wilaya code ('01'-'69')"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start month YYYY-MM",
+              "title": "From"
+            },
+            "description": "Start month YYYY-MM"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End month YYYY-MM",
+              "title": "To"
+            },
+            "description": "End month YYYY-MM"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observations": {
+      "get": {
+        "tags": [
+          "observations"
+        ],
+        "summary": "List Asset Observations",
+        "description": "List asset time-series observations with provenance and quality metadata.",
+        "operationId": "list_observations_api_v1_observations_get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by water asset ID",
+              "title": "Asset Id"
+            },
+            "description": "Filter by water asset ID"
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by variable name (e.g. storage)",
+              "title": "Variable"
+            },
+            "description": "Filter by variable name (e.g. storage)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios": {
+      "post": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "Create Scenario",
+        "description": "Create a new water-balance simulation scenario.",
+        "operationId": "create_scenario_api_v1_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios/{scenario_id}/run": {
+      "post": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "Run Scenario Simulation",
+        "description": "Execute a persisted scenario and store monthly simulation outputs.",
+        "operationId": "run_scenario_api_v1_scenarios__scenario_id__run_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scenarios/{scenario_id}": {
+      "get": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "Get Scenario",
+        "description": "Retrieve a scenario definition and its simulation results.",
+        "operationId": "get_scenario_api_v1_scenarios__scenario_id__get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/allocations/compare": {
+      "post": {
+        "tags": [
+          "allocations"
+        ],
+        "summary": "Compare Allocation Methods",
+        "description": "Compare deterministic allocation methods and persist the run when inputs are present.",
+        "operationId": "compare_allocations_api_v1_allocations_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationCompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationCompareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/allocations/{run_id}": {
+      "get": {
+        "tags": [
+          "allocations"
+        ],
+        "summary": "Get Allocation Comparison Run",
+        "description": "Retrieve a persisted allocation comparison run.",
+        "operationId": "get_allocation_run_api_v1_allocations__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationCompareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decisions": {
+      "post": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Record Allocation Decision",
+        "description": "Persist an explicit human water-allocation decision.",
+        "operationId": "create_decision_api_v1_decisions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "List Allocation Decisions",
+        "description": "List persisted human decisions with optional filters.",
+        "operationId": "list_decisions_api_v1_decisions_get",
+        "parameters": [
+          {
+            "name": "wilaya",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional wilaya code filter ('01'-'69')",
+              "title": "Wilaya"
+            },
+            "description": "Optional wilaya code filter ('01'-'69')"
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional scenario ID filter",
+              "title": "Scenario Id"
+            },
+            "description": "Optional scenario ID filter"
+          },
+          {
+            "name": "allocation_run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional allocation run ID filter",
+              "title": "Allocation Run Id"
+            },
+            "description": "Optional allocation run ID filter"
+          },
+          {
+            "name": "decision_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional status filter",
+              "title": "Decision Status"
+            },
+            "description": "Optional status filter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/decisions/{decision_id}": {
+      "get": {
+        "tags": [
+          "decisions"
+        ],
+        "summary": "Get Allocation Decision",
+        "description": "Retrieve a single persisted decision by ID.",
+        "operationId": "get_decision_api_v1_decisions__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Decision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/upload": {
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Upload CSV Dataset",
+        "description": "Validate file & CSV structure, store immutable upload, and return mapping suggestions.",
+        "operationId": "upload_dataset_api_v1_datasets_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_dataset_api_v1_datasets_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetUploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/stage": {
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Validate and Stage CSV Rows",
+        "description": "Apply column mapping, validate rows in strict order, convert units to Mm3, and stage rows.",
+        "operationId": "stage_dataset_api_v1_datasets__dataset_id__stage_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DatasetStageRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetStageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}/import": {
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Confirm Explicit CSV Import",
+        "description": "Explicitly confirm import of staged rows into domain tables without overwriting existing data.",
+        "operationId": "import_dataset_api_v1_datasets__dataset_id__import_post",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DatasetImportRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetImportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List Uploaded CSV Datasets",
+        "description": "List uploaded CSV datasets and their staging/import status.",
+        "operationId": "list_datasets_api_v1_datasets_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CsvCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "upload_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upload Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{dataset_id}": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Get CSV Dataset Details and Staged Rows",
+        "description": "Retrieve dataset metadata, column mappings, and staged rows.",
+        "operationId": "get_dataset_api_v1_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "only_errors",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Only Errors"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/model": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Describe Active AI Model Adapter",
+        "description": "Return metadata and availability status for the configured AI adapter.",
+        "operationId": "get_ai_model_api_v1_ai_model_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/predict": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Run Optional AI Baseline Forecast",
+        "description": "Run optional AI prediction (or fallback if unavailable/insufficient data) and persist ModelInference.",
+        "operationId": "predict_ai_api_v1_ai_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelPrediction"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AllocationCompareRequest": {
+        "properties": {
+          "wilaya_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wilaya Code"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "period_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period From",
+            "description": "Optional start month YYYY-MM"
+          },
+          "period_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period To",
+            "description": "Optional end month YYYY-MM"
+          },
+          "available_supply_mm3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Supply Mm3"
+          },
+          "demands_mm3": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllocationDemandsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationMethod"
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "priority_order": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Sector"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority Order"
+          },
+          "sector_weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Sector"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector Weights"
+          },
+          "min_delivered_mm3": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Sector"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Delivered Mm3"
+          },
+          "min_coverage_pct": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "propertyNames": {
+                  "$ref": "#/components/schemas/Sector"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Coverage Pct"
+          },
+          "equity_weight": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Equity Weight",
+            "default": 0.5
+          }
+        },
+        "type": "object",
+        "title": "AllocationCompareRequest",
+        "description": "Request payload for POST /api/v1/allocations/compare."
+      },
+      "AllocationCompareResponse": {
+        "properties": {
+          "allocation_run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocation Run Id"
+          },
+          "wilaya_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wilaya Code"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "period_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period From"
+          },
+          "period_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period To"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "available_supply_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Supply Mm3"
+          },
+          "demands_mm3": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SectorBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_data": {
+            "type": "boolean",
+            "title": "Missing Data",
+            "default": false
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "methods_compared": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationMethod"
+            },
+            "type": "array",
+            "title": "Methods Compared"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationMethodComparisonItem"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "title": "AllocationCompareResponse",
+        "description": "Response contract for POST /api/v1/allocations/compare and GET /api/v1/allocations/{id}."
+      },
+      "AllocationDemandsInput": {
+        "properties": {
+          "industry": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Industry",
+            "default": 0.0
+          },
+          "services": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Services",
+            "default": 0.0
+          },
+          "agriculture": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Agriculture",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "AllocationDemandsInput",
+        "description": "Sectoral demands input in Mm3 for allocation comparison."
+      },
+      "AllocationMethod": {
+        "type": "string",
+        "enum": [
+          "proportional",
+          "strict_priority",
+          "optimized"
+        ],
+        "title": "AllocationMethod",
+        "description": "Supported deterministic allocation strategies."
+      },
+      "AllocationMethodComparisonItem": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/AllocationMethod"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "supply_total_mm3": {
+            "type": "number",
+            "title": "Supply Total Mm3"
+          },
+          "total_demand_mm3": {
+            "type": "number",
+            "title": "Total Demand Mm3"
+          },
+          "total_delivered_mm3": {
+            "type": "number",
+            "title": "Total Delivered Mm3"
+          },
+          "total_unmet_mm3": {
+            "type": "number",
+            "title": "Total Unmet Mm3"
+          },
+          "worst_served_coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Served Coverage Pct"
+          },
+          "binding_constraints": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Binding Constraints"
+          },
+          "simulation_status": {
+            "type": "string",
+            "title": "Simulation Status"
+          },
+          "sectors": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SectorAllocationItem"
+            },
+            "type": "object",
+            "title": "Sectors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "feasible",
+          "supply_total_mm3",
+          "total_demand_mm3",
+          "total_delivered_mm3",
+          "total_unmet_mm3",
+          "simulation_status",
+          "sectors"
+        ],
+        "title": "AllocationMethodComparisonItem",
+        "description": "Outcome summary for a single allocation method."
+      },
+      "AssetListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "wilaya": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wilaya"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssetSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "AssetListResponse",
+        "description": "Response contract for GET /api/v1/assets."
+      },
+      "AssetSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_type": {
+            "type": "string",
+            "title": "Asset Type"
+          },
+          "host_wilaya_code": {
+            "type": "string",
+            "title": "Host Wilaya Code"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "design_capacity_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design Capacity Mm3"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "operational_status": {
+            "type": "string",
+            "title": "Operational Status"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "latest_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Storage Mm3"
+          },
+          "latest_production_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Production Mm3"
+          },
+          "latest_release_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Release Mm3"
+          },
+          "reservoir": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReservoirSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service_shares": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceShareSummary"
+            },
+            "type": "array",
+            "title": "Service Shares"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "asset_type",
+          "host_wilaya_code",
+          "operational_status",
+          "status",
+          "quality",
+          "source_id"
+        ],
+        "title": "AssetSummary",
+        "description": "Unique water asset summary without double counting."
+      },
+      "Body_upload_dataset_api_v1_datasets_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CsvCategory"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "delimiter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delimiter"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "category"
+        ],
+        "title": "Body_upload_dataset_api_v1_datasets_upload_post"
+      },
+      "CsvCategory": {
+        "type": "string",
+        "enum": [
+          "sector_demand",
+          "reservoir_observation"
+        ],
+        "title": "CsvCategory",
+        "description": "Supported CSV import dataset categories."
+      },
+      "DataQuality": {
+        "type": "string",
+        "enum": [
+          "high",
+          "medium",
+          "low",
+          "unknown"
+        ],
+        "title": "DataQuality",
+        "description": "Quality indicator for measurements and model outputs."
+      },
+      "DataStatus": {
+        "type": "string",
+        "enum": [
+          "OBSERVED",
+          "ESTIMATED",
+          "SIMULATED",
+          "FORECAST"
+        ],
+        "title": "DataStatus",
+        "description": "Provenance status of a water measurement or simulation output."
+      },
+      "DatasetColumnMappingEntry": {
+        "properties": {
+          "canonical_field": {
+            "type": "string",
+            "title": "Canonical Field"
+          },
+          "source_column": {
+            "type": "string",
+            "title": "Source Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "canonical_field",
+          "source_column"
+        ],
+        "title": "DatasetColumnMappingEntry",
+        "description": "Canonical-to-CSV-header mapping entry."
+      },
+      "DatasetDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CsvCategory"
+          },
+          "upload_status": {
+            "type": "string",
+            "title": "Upload Status"
+          },
+          "encoding": {
+            "type": "string",
+            "title": "Encoding"
+          },
+          "delimiter": {
+            "type": "string",
+            "title": "Delimiter"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "valid_row_count": {
+            "type": "integer",
+            "title": "Valid Row Count"
+          },
+          "error_row_count": {
+            "type": "integer",
+            "title": "Error Row Count"
+          },
+          "duplicate_row_count": {
+            "type": "integer",
+            "title": "Duplicate Row Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "imported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported At"
+          },
+          "column_mappings": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetColumnMappingEntry"
+            },
+            "type": "array",
+            "title": "Column Mappings"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetStagingRowItem"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "original_filename",
+          "category",
+          "upload_status",
+          "encoding",
+          "delimiter",
+          "size_bytes",
+          "sha256",
+          "source_id",
+          "row_count",
+          "valid_row_count",
+          "error_row_count",
+          "duplicate_row_count",
+          "created_at",
+          "column_mappings",
+          "rows"
+        ],
+        "title": "DatasetDetailResponse",
+        "description": "Response contract for GET /api/v1/datasets/{dataset_id}."
+      },
+      "DatasetImportRequest": {
+        "properties": {
+          "import_valid_only": {
+            "type": "boolean",
+            "title": "Import Valid Only",
+            "description": "If True, import valid non-duplicate rows even when other rows failed validation",
+            "default": false
+          },
+          "skip_duplicates": {
+            "type": "boolean",
+            "title": "Skip Duplicates",
+            "description": "If True, skip duplicate rows without overwriting existing datasets",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "DatasetImportRequest",
+        "description": "Explicit confirmation payload for POST /api/v1/datasets/{dataset_id}/import."
+      },
+      "DatasetImportResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CsvCategory"
+          },
+          "upload_status": {
+            "type": "string",
+            "title": "Upload Status"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "imported_count": {
+            "type": "integer",
+            "title": "Imported Count"
+          },
+          "skipped_duplicate_count": {
+            "type": "integer",
+            "title": "Skipped Duplicate Count"
+          },
+          "skipped_invalid_count": {
+            "type": "integer",
+            "title": "Skipped Invalid Count"
+          },
+          "imported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Imported At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "upload_status",
+          "source_id",
+          "imported_count",
+          "skipped_duplicate_count",
+          "skipped_invalid_count",
+          "imported_at"
+        ],
+        "title": "DatasetImportResponse",
+        "description": "Response returned by POST /api/v1/datasets/{dataset_id}/import."
+      },
+      "DatasetListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetSummaryItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "DatasetListResponse",
+        "description": "Response contract for GET /api/v1/datasets."
+      },
+      "DatasetStageRequest": {
+        "properties": {
+          "column_mapping": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Mapping",
+            "description": "Optional canonical_field -> source_column mapping; auto-suggested if omitted"
+          }
+        },
+        "type": "object",
+        "title": "DatasetStageRequest",
+        "description": "Request payload for POST /api/v1/datasets/{dataset_id}/stage."
+      },
+      "DatasetStageResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CsvCategory"
+          },
+          "upload_status": {
+            "type": "string",
+            "title": "Upload Status"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "valid_row_count": {
+            "type": "integer",
+            "title": "Valid Row Count"
+          },
+          "error_row_count": {
+            "type": "integer",
+            "title": "Error Row Count"
+          },
+          "duplicate_row_count": {
+            "type": "integer",
+            "title": "Duplicate Row Count"
+          },
+          "importable_row_count": {
+            "type": "integer",
+            "title": "Importable Row Count"
+          },
+          "column_mappings": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetColumnMappingEntry"
+            },
+            "type": "array",
+            "title": "Column Mappings"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetStagingRowItem"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "upload_status",
+          "row_count",
+          "valid_row_count",
+          "error_row_count",
+          "duplicate_row_count",
+          "importable_row_count",
+          "column_mappings",
+          "rows"
+        ],
+        "title": "DatasetStageResponse",
+        "description": "Response returned by POST /api/v1/datasets/{dataset_id}/stage."
+      },
+      "DatasetStagingRowItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "row_number": {
+            "type": "integer",
+            "title": "Row Number"
+          },
+          "wilaya_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wilaya Code"
+          },
+          "asset_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Code"
+          },
+          "period_raw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Raw"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable"
+          },
+          "original_variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Variable"
+          },
+          "value_canonical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Canonical"
+          },
+          "unit_canonical": {
+            "type": "string",
+            "title": "Unit Canonical",
+            "default": "Mm3"
+          },
+          "original_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Value"
+          },
+          "original_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Unit"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "source_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
+          },
+          "is_valid": {
+            "type": "boolean",
+            "title": "Is Valid"
+          },
+          "validation_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation Error"
+          },
+          "is_duplicate": {
+            "type": "boolean",
+            "title": "Is Duplicate"
+          },
+          "is_imported": {
+            "type": "boolean",
+            "title": "Is Imported"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "row_number",
+          "is_valid",
+          "is_duplicate",
+          "is_imported"
+        ],
+        "title": "DatasetStagingRowItem",
+        "description": "Staged CSV row showing canonical conversion, original units, and validation/duplicate flags."
+      },
+      "DatasetSummaryItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CsvCategory"
+          },
+          "upload_status": {
+            "type": "string",
+            "title": "Upload Status"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "valid_row_count": {
+            "type": "integer",
+            "title": "Valid Row Count"
+          },
+          "error_row_count": {
+            "type": "integer",
+            "title": "Error Row Count"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "imported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imported At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "original_filename",
+          "category",
+          "upload_status",
+          "row_count",
+          "valid_row_count",
+          "error_row_count",
+          "source_id",
+          "sha256",
+          "created_at"
+        ],
+        "title": "DatasetSummaryItem",
+        "description": "Summary entry for GET /api/v1/datasets."
+      },
+      "DatasetUploadResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CsvCategory"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "encoding": {
+            "type": "string",
+            "title": "Encoding"
+          },
+          "delimiter": {
+            "type": "string",
+            "title": "Delimiter"
+          },
+          "upload_status": {
+            "type": "string",
+            "title": "Upload Status"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "row_count": {
+            "type": "integer",
+            "title": "Row Count"
+          },
+          "detected_headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Detected Headers"
+          },
+          "required_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Fields"
+          },
+          "optional_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Optional Fields"
+          },
+          "suggested_mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Suggested Mapping"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "original_filename",
+          "category",
+          "sha256",
+          "size_bytes",
+          "encoding",
+          "delimiter",
+          "upload_status",
+          "source_id",
+          "row_count",
+          "detected_headers",
+          "required_fields",
+          "optional_fields",
+          "suggested_mapping",
+          "created_at"
+        ],
+        "title": "DatasetUploadResponse",
+        "description": "Response returned by POST /api/v1/datasets/upload."
+      },
+      "DecisionCreateRequest": {
+        "properties": {
+          "wilaya_code": {
+            "type": "string",
+            "title": "Wilaya Code"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "allocation_run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocation Run Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "chosen_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllocationMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "decided_by": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Decided By"
+          },
+          "decision_status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "SUPERSEDED",
+              "REJECTED"
+            ],
+            "title": "Decision Status",
+            "default": "APPROVED"
+          },
+          "effective_period_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Period From",
+            "description": "Optional start month YYYY-MM"
+          },
+          "effective_period_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Period To",
+            "description": "Optional end month YYYY-MM"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wilaya_code",
+          "title",
+          "rationale",
+          "decided_by"
+        ],
+        "title": "DecisionCreateRequest",
+        "description": "Request payload for POST /api/v1/decisions."
+      },
+      "DecisionListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "DecisionListResponse",
+        "description": "Response contract for GET /api/v1/decisions."
+      },
+      "DecisionResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "wilaya_code": {
+            "type": "string",
+            "title": "Wilaya Code"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "allocation_run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocation Run Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "chosen_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllocationMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "decided_by": {
+            "type": "string",
+            "title": "Decided By"
+          },
+          "decision_status": {
+            "type": "string",
+            "title": "Decision Status"
+          },
+          "effective_period_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Period From"
+          },
+          "effective_period_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Period To"
+          },
+          "effective_period_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Period Start"
+          },
+          "effective_period_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Period End"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "wilaya_code",
+          "title",
+          "rationale",
+          "decided_by",
+          "decision_status",
+          "created_at"
+        ],
+        "title": "DecisionResponse",
+        "description": "Response contract for persisted human decision records."
+      },
+      "DemandPeriodItem": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "total_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Mm3"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "by_sector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SectorBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          },
+          "missing": {
+            "type": "boolean",
+            "title": "Missing",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "period_start",
+          "period_end"
+        ],
+        "title": "DemandPeriodItem",
+        "description": "Monthly demand observation or missing-period marker for a wilaya."
+      },
+      "DemandResponse": {
+        "properties": {
+          "wilaya_code": {
+            "type": "string",
+            "title": "Wilaya Code"
+          },
+          "period_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period From"
+          },
+          "period_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period To"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "total_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Mm3"
+          },
+          "sector_totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SectorBreakdown"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "months_count": {
+            "type": "integer",
+            "title": "Months Count"
+          },
+          "missing_months_count": {
+            "type": "integer",
+            "title": "Missing Months Count"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DemandPeriodItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wilaya_code",
+          "months_count",
+          "missing_months_count",
+          "items"
+        ],
+        "title": "DemandResponse",
+        "description": "Response contract for GET /api/v1/demand."
+      },
+      "DepletionWindowSummary": {
+        "properties": {
+          "months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Months"
+          },
+          "calculable": {
+            "type": "boolean",
+            "title": "Calculable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calculable"
+        ],
+        "title": "DepletionWindowSummary",
+        "description": "Depletion window estimate when storage drawdown is calculable."
+      },
+      "GeoFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "Feature"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "geometry": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Geometry"
+          },
+          "properties": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Properties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "title": "GeoFeature",
+        "description": "GeoJSON Feature representation."
+      },
+      "GeoWilayasResponse": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "FeatureCollection"
+          },
+          "layer": {
+            "type": "string",
+            "title": "Layer"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder"
+          },
+          "placeholder_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placeholder Note"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/GeoFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "layer",
+          "is_placeholder",
+          "features"
+        ],
+        "title": "GeoWilayasResponse",
+        "description": "GeoJSON FeatureCollection for GET /api/v1/geo/wilayas."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "database": {
+            "type": "string",
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "database"
+        ],
+        "title": "HealthResponse",
+        "description": "Health check response schema."
+      },
+      "InflowCase": {
+        "type": "string",
+        "enum": [
+          "low",
+          "central",
+          "high"
+        ],
+        "title": "InflowCase",
+        "description": "Hydrological inflow regimes for scenario runs."
+      },
+      "ModelCard": {
+        "properties": {
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "adapter_type": {
+            "type": "string",
+            "title": "Adapter Type"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "supported_targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Targets"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "min_samples_required": {
+            "type": "integer",
+            "title": "Min Samples Required",
+            "default": 3
+          },
+          "scope_note": {
+            "type": "string",
+            "title": "Scope Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_name",
+          "model_version",
+          "adapter_type",
+          "available",
+          "status",
+          "description",
+          "supported_targets",
+          "scope_note"
+        ],
+        "title": "ModelCard",
+        "description": "Metadata describing the active AI adapter and its operational boundaries."
+      },
+      "ModelPredictRequest": {
+        "properties": {
+          "wilaya_code": {
+            "type": "string",
+            "title": "Wilaya Code"
+          },
+          "target_variable": {
+            "type": "string",
+            "title": "Target Variable",
+            "description": "Target variable: demand, inflow, storage, release, or production"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period",
+            "description": "Target forecast month YYYY-MM"
+          },
+          "dataset_file_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset File Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wilaya_code",
+          "target_variable",
+          "period"
+        ],
+        "title": "ModelPredictRequest",
+        "description": "Request payload for POST /api/v1/ai/predict."
+      },
+      "ModelPrediction": {
+        "properties": {
+          "inference_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inference Id"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "adapter_available": {
+            "type": "boolean",
+            "title": "Adapter Available"
+          },
+          "sufficient_data": {
+            "type": "boolean",
+            "title": "Sufficient Data"
+          },
+          "prediction_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "insufficient_data",
+              "adapter_unavailable"
+            ],
+            "title": "Prediction Status"
+          },
+          "wilaya_code": {
+            "type": "string",
+            "title": "Wilaya Code"
+          },
+          "target_variable": {
+            "type": "string",
+            "title": "Target Variable"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "predicted_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Value"
+          },
+          "lower_bound": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower Bound"
+          },
+          "upper_bound": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper Bound"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus",
+            "default": "FORECAST"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality",
+            "default": "unknown"
+          },
+          "sample_count": {
+            "type": "integer",
+            "title": "Sample Count",
+            "default": 0
+          },
+          "percentile_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile Basis"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_name",
+          "model_version",
+          "adapter_available",
+          "sufficient_data",
+          "prediction_status",
+          "wilaya_code",
+          "target_variable",
+          "period",
+          "period_start",
+          "period_end"
+        ],
+        "title": "ModelPrediction",
+        "description": "Response contract for POST /api/v1/ai/predict and ModelAdapter.predict()."
+      },
+      "NationalOverviewTotals": {
+        "properties": {
+          "unique_asset_count": {
+            "type": "integer",
+            "title": "Unique Asset Count"
+          },
+          "total_hosted_capacity_mm3": {
+            "type": "number",
+            "title": "Total Hosted Capacity Mm3"
+          },
+          "total_hosted_storage_mm3": {
+            "type": "number",
+            "title": "Total Hosted Storage Mm3"
+          },
+          "total_served_volume_mm3": {
+            "type": "number",
+            "title": "Total Served Volume Mm3"
+          },
+          "total_latest_demand_mm3": {
+            "type": "number",
+            "title": "Total Latest Demand Mm3"
+          },
+          "national_coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "National Coverage Pct"
+          },
+          "total_transfer_gross_mm3": {
+            "type": "number",
+            "title": "Total Transfer Gross Mm3"
+          },
+          "total_transfer_loss_mm3": {
+            "type": "number",
+            "title": "Total Transfer Loss Mm3"
+          },
+          "wilayas_total": {
+            "type": "integer",
+            "title": "Wilayas Total"
+          },
+          "wilayas_with_data": {
+            "type": "integer",
+            "title": "Wilayas With Data"
+          },
+          "wilayas_missing_data": {
+            "type": "integer",
+            "title": "Wilayas Missing Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "unique_asset_count",
+          "total_hosted_capacity_mm3",
+          "total_hosted_storage_mm3",
+          "total_served_volume_mm3",
+          "total_latest_demand_mm3",
+          "total_transfer_gross_mm3",
+          "total_transfer_loss_mm3",
+          "wilayas_total",
+          "wilayas_with_data",
+          "wilayas_missing_data"
+        ],
+        "title": "NationalOverviewTotals",
+        "description": "National metrics computed over unique assets without double counting."
+      },
+      "ObservationItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "asset_id": {
+            "type": "integer",
+            "title": "Asset Id"
+          },
+          "asset_code": {
+            "type": "string",
+            "title": "Asset Code"
+          },
+          "variable": {
+            "type": "string",
+            "title": "Variable"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "original_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Value"
+          },
+          "original_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Unit"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "asset_id",
+          "asset_code",
+          "variable",
+          "period_start",
+          "period_end",
+          "value",
+          "status",
+          "quality",
+          "source_id",
+          "source_name"
+        ],
+        "title": "ObservationItem",
+        "description": "Single hydrological observation preserving provenance and unit metadata."
+      },
+      "ObservationListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "variable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ObservationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "ObservationListResponse",
+        "description": "Response contract for GET /api/v1/observations."
+      },
+      "OverviewResponse": {
+        "properties": {
+          "layer": {
+            "type": "string",
+            "title": "Layer"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "national": {
+            "$ref": "#/components/schemas/NationalOverviewTotals"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          },
+          "wilayas": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewWilayaItem"
+            },
+            "type": "array",
+            "title": "Wilayas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "layer",
+          "national",
+          "wilayas"
+        ],
+        "title": "OverviewResponse",
+        "description": "Response contract for GET /api/v1/overview."
+      },
+      "OverviewWilayaItem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_fr": {
+            "type": "string",
+            "title": "Name Fr"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "layer_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Layer Value"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "hosted_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosted Storage Mm3"
+          },
+          "served_volume_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served Volume Mm3"
+          },
+          "demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Mm3"
+          },
+          "hosted_asset_count": {
+            "type": "integer",
+            "title": "Hosted Asset Count"
+          },
+          "served_asset_count": {
+            "type": "integer",
+            "title": "Served Asset Count"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          },
+          "missing": {
+            "type": "boolean",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name_en",
+          "name_fr",
+          "hosted_asset_count",
+          "served_asset_count",
+          "missing"
+        ],
+        "title": "OverviewWilayaItem",
+        "description": "Per-wilaya overview row for map/table rendering."
+      },
+      "ReservoirSummary": {
+        "properties": {
+          "total_capacity_mm3": {
+            "type": "number",
+            "title": "Total Capacity Mm3"
+          },
+          "dead_storage_mm3": {
+            "type": "number",
+            "title": "Dead Storage Mm3"
+          },
+          "usable_capacity_mm3": {
+            "type": "number",
+            "title": "Usable Capacity Mm3"
+          },
+          "initial_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial Storage Mm3"
+          },
+          "evaporation_rate_monthly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaporation Rate Monthly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_capacity_mm3",
+          "dead_storage_mm3",
+          "usable_capacity_mm3"
+        ],
+        "title": "ReservoirSummary",
+        "description": "Reservoir storage parameters."
+      },
+      "ScenarioBalanceSummary": {
+        "properties": {
+          "total_supply_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Supply Mm3"
+          },
+          "total_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Demand Mm3"
+          },
+          "total_shortage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Shortage Mm3"
+          },
+          "end_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Storage Mm3"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          }
+        },
+        "type": "object",
+        "title": "ScenarioBalanceSummary",
+        "description": "Summary totals for baseline or scenario."
+      },
+      "ScenarioCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "wilaya",
+              "group",
+              "national"
+            ],
+            "title": "Scope Type"
+          },
+          "wilaya_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wilaya Codes"
+          },
+          "period_from": {
+            "type": "string",
+            "title": "Period From",
+            "description": "Start month YYYY-MM"
+          },
+          "period_to": {
+            "type": "string",
+            "title": "Period To",
+            "description": "End month YYYY-MM"
+          },
+          "inflow_case": {
+            "$ref": "#/components/schemas/InflowCase",
+            "default": "central"
+          },
+          "sector_demand_pct_changes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Sector"
+            },
+            "type": "object",
+            "title": "Sector Demand Pct Changes"
+          },
+          "loss_fraction": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Loss Fraction",
+            "default": 0.15
+          },
+          "extra_supply_mm3": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Extra Supply Mm3",
+            "default": 0.0
+          },
+          "supply_cut_mm3": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Supply Cut Mm3",
+            "default": 0.0
+          },
+          "dataset_file_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset File Id"
+          },
+          "ai_inference_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Inference Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "scope_type",
+          "period_from",
+          "period_to"
+        ],
+        "title": "ScenarioCreateRequest",
+        "description": "Request payload for POST /api/v1/scenarios."
+      },
+      "ScenarioMonthlyPoint": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "baseline_supply_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Supply Mm3"
+          },
+          "baseline_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Demand Mm3"
+          },
+          "baseline_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Storage Mm3"
+          },
+          "scenario_supply_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Supply Mm3"
+          },
+          "scenario_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Demand Mm3"
+          },
+          "scenario_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Storage Mm3"
+          },
+          "storage_low_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Low Mm3"
+          },
+          "storage_central_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Central Mm3"
+          },
+          "storage_high_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage High Mm3"
+          },
+          "shortage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shortage Mm3"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "industry_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry Demand Mm3"
+          },
+          "services_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Services Demand Mm3"
+          },
+          "agriculture_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agriculture Demand Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "period_start",
+          "period_end"
+        ],
+        "title": "ScenarioMonthlyPoint",
+        "description": "Single simulated month inside ScenarioRunOutput."
+      },
+      "ScenarioProvenance": {
+        "properties": {
+          "source_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          },
+          "dataset_file_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset File Id"
+          },
+          "ai_inference_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Inference Id"
+          },
+          "wilayas_covered": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wilayas Covered"
+          },
+          "wilayas_missing_data": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wilayas Missing Data"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "ScenarioProvenance",
+        "description": "Data lineage and missing-data transparency for a scenario run."
+      },
+      "ScenarioResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "scope_type": {
+            "type": "string",
+            "title": "Scope Type"
+          },
+          "scope_wilayas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scope Wilayas"
+          },
+          "period_from": {
+            "type": "string",
+            "title": "Period From"
+          },
+          "period_to": {
+            "type": "string",
+            "title": "Period To"
+          },
+          "inflow_case": {
+            "$ref": "#/components/schemas/InflowCase"
+          },
+          "sector_demand_pct_changes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Sector Demand Pct Changes"
+          },
+          "loss_fraction": {
+            "type": "number",
+            "title": "Loss Fraction"
+          },
+          "extra_supply_mm3": {
+            "type": "number",
+            "title": "Extra Supply Mm3"
+          },
+          "supply_cut_mm3": {
+            "type": "number",
+            "title": "Supply Cut Mm3"
+          },
+          "dataset_file_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset File Id"
+          },
+          "ai_inference_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Inference Id"
+          },
+          "run_status": {
+            "type": "string",
+            "title": "Run Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "results": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioRunOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "scope_type",
+          "period_from",
+          "period_to",
+          "inflow_case",
+          "loss_fraction",
+          "extra_supply_mm3",
+          "supply_cut_mm3",
+          "run_status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ScenarioResponse",
+        "description": "Response contract for POST /scenarios, POST /scenarios/{id}/run, GET /scenarios/{id}."
+      },
+      "ScenarioRunOutput": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/ScenarioBalanceSummary"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioBalanceSummary"
+          },
+          "storage_range": {
+            "$ref": "#/components/schemas/StorageRangeSummary"
+          },
+          "shortage": {
+            "$ref": "#/components/schemas/ShortageSummary"
+          },
+          "sector_effects": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SectorEffect"
+            },
+            "type": "object",
+            "title": "Sector Effects"
+          },
+          "depletion_window": {
+            "$ref": "#/components/schemas/DepletionWindowSummary"
+          },
+          "data_provenance": {
+            "$ref": "#/components/schemas/ScenarioProvenance"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          },
+          "monthly": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioMonthlyPoint"
+            },
+            "type": "array",
+            "title": "Monthly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline",
+          "scenario",
+          "storage_range",
+          "shortage",
+          "depletion_window",
+          "data_provenance"
+        ],
+        "title": "ScenarioRunOutput",
+        "description": "Structured simulation results returned on run and get."
+      },
+      "Sector": {
+        "type": "string",
+        "enum": [
+          "industry",
+          "services",
+          "agriculture"
+        ],
+        "title": "Sector",
+        "description": "Strict canonical demand sectors."
+      },
+      "SectorAllocationItem": {
+        "properties": {
+          "sector": {
+            "$ref": "#/components/schemas/Sector"
+          },
+          "demand_mm3": {
+            "type": "number",
+            "title": "Demand Mm3"
+          },
+          "delivered_mm3": {
+            "type": "number",
+            "title": "Delivered Mm3"
+          },
+          "unmet_mm3": {
+            "type": "number",
+            "title": "Unmet Mm3"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sector",
+          "demand_mm3",
+          "delivered_mm3",
+          "unmet_mm3"
+        ],
+        "title": "SectorAllocationItem",
+        "description": "Per-sector allocation breakdown for one method."
+      },
+      "SectorBreakdown": {
+        "properties": {
+          "industry": {
+            "type": "number",
+            "title": "Industry",
+            "default": 0.0
+          },
+          "services": {
+            "type": "number",
+            "title": "Services",
+            "default": 0.0
+          },
+          "agriculture": {
+            "type": "number",
+            "title": "Agriculture",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "SectorBreakdown",
+        "description": "Monthly volume breakdown across the three canonical sectors."
+      },
+      "SectorEffect": {
+        "properties": {
+          "baseline_mm3": {
+            "type": "number",
+            "title": "Baseline Mm3"
+          },
+          "scenario_mm3": {
+            "type": "number",
+            "title": "Scenario Mm3"
+          },
+          "delta_mm3": {
+            "type": "number",
+            "title": "Delta Mm3"
+          },
+          "pct_change": {
+            "type": "number",
+            "title": "Pct Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseline_mm3",
+          "scenario_mm3",
+          "delta_mm3",
+          "pct_change"
+        ],
+        "title": "SectorEffect",
+        "description": "Baseline vs. scenario sector demand comparison."
+      },
+      "ServedAssetSummary": {
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "title": "Asset Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "asset_type": {
+            "type": "string",
+            "title": "Asset Type"
+          },
+          "host_wilaya_code": {
+            "type": "string",
+            "title": "Host Wilaya Code"
+          },
+          "service_share": {
+            "type": "number",
+            "title": "Service Share"
+          },
+          "served_volume_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served Volume Mm3"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "code",
+          "name",
+          "asset_type",
+          "host_wilaya_code",
+          "service_share",
+          "status",
+          "quality"
+        ],
+        "title": "ServedAssetSummary",
+        "description": "Asset serving a wilaya via an explicit service share."
+      },
+      "ServiceShareSummary": {
+        "properties": {
+          "wilaya_code": {
+            "type": "string",
+            "title": "Wilaya Code"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "service_share": {
+            "type": "number",
+            "title": "Service Share"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wilaya_code",
+          "period_start",
+          "period_end",
+          "service_share",
+          "status",
+          "quality"
+        ],
+        "title": "ServiceShareSummary",
+        "description": "Asset service share assigned to a wilaya."
+      },
+      "ShortageSummary": {
+        "properties": {
+          "total_shortage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Shortage Mm3"
+          },
+          "baseline_shortage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Shortage Mm3"
+          },
+          "delta_shortage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Shortage Mm3"
+          }
+        },
+        "type": "object",
+        "title": "ShortageSummary",
+        "description": "Cumulative shortage comparison."
+      },
+      "StorageRangeSummary": {
+        "properties": {
+          "low_end_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low End Mm3"
+          },
+          "central_end_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Central End Mm3"
+          },
+          "high_end_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High End Mm3"
+          }
+        },
+        "type": "object",
+        "title": "StorageRangeSummary",
+        "description": "Low/central/high end-of-horizon storage envelope."
+      },
+      "TransferSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "from_wilaya_code": {
+            "type": "string",
+            "title": "From Wilaya Code"
+          },
+          "to_wilaya_code": {
+            "type": "string",
+            "title": "To Wilaya Code"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "volume_mm3": {
+            "type": "number",
+            "title": "Volume Mm3"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "loss_fraction": {
+            "type": "number",
+            "title": "Loss Fraction"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "from_wilaya_code",
+          "to_wilaya_code",
+          "period_start",
+          "period_end",
+          "volume_mm3",
+          "loss_fraction",
+          "status",
+          "quality",
+          "source_id"
+        ],
+        "title": "TransferSummary",
+        "description": "Inter-wilaya transfer record."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WilayaLatestDemand": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "total_mm3": {
+            "type": "number",
+            "title": "Total Mm3"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          },
+          "by_sector": {
+            "$ref": "#/components/schemas/SectorBreakdown"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "total_mm3",
+          "by_sector",
+          "status",
+          "quality"
+        ],
+        "title": "WilayaLatestDemand",
+        "description": "Latest monthly demand breakdown for a wilaya."
+      },
+      "WilayaListResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WilayaSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "WilayaListResponse",
+        "description": "Response contract for GET /api/v1/wilayas."
+      },
+      "WilayaProfileResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_fr": {
+            "type": "string",
+            "title": "Name Fr"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "area_km2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Km2"
+          },
+          "population": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Population"
+          },
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "geometry_status": {
+            "type": "string",
+            "title": "Geometry Status"
+          },
+          "resources": {
+            "$ref": "#/components/schemas/WilayaResourceMetrics"
+          },
+          "latest_demand": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WilayaLatestDemand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "hosted_assets": {
+            "items": {
+              "$ref": "#/components/schemas/AssetSummary"
+            },
+            "type": "array",
+            "title": "Hosted Assets"
+          },
+          "served_assets": {
+            "items": {
+              "$ref": "#/components/schemas/ServedAssetSummary"
+            },
+            "type": "array",
+            "title": "Served Assets"
+          },
+          "transfers": {
+            "items": {
+              "$ref": "#/components/schemas/TransferSummary"
+            },
+            "type": "array",
+            "title": "Transfers"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name_en",
+          "name_fr",
+          "geometry_status",
+          "resources"
+        ],
+        "title": "WilayaProfileResponse",
+        "description": "Detailed wilaya profile for GET /api/v1/wilayas/{code}."
+      },
+      "WilayaResourceMetrics": {
+        "properties": {
+          "hosted_asset_count": {
+            "type": "integer",
+            "title": "Hosted Asset Count"
+          },
+          "served_asset_count": {
+            "type": "integer",
+            "title": "Served Asset Count"
+          },
+          "hosted_capacity_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosted Capacity Mm3"
+          },
+          "hosted_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosted Storage Mm3"
+          },
+          "served_volume_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served Volume Mm3"
+          },
+          "transfer_in_mm3": {
+            "type": "number",
+            "title": "Transfer In Mm3"
+          },
+          "transfer_out_mm3": {
+            "type": "number",
+            "title": "Transfer Out Mm3"
+          },
+          "net_transfer_mm3": {
+            "type": "number",
+            "title": "Net Transfer Mm3"
+          },
+          "effective_available_supply_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Available Supply Mm3"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": "Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hosted_asset_count",
+          "served_asset_count",
+          "transfer_in_mm3",
+          "transfer_out_mm3",
+          "net_transfer_mm3"
+        ],
+        "title": "WilayaResourceMetrics",
+        "description": "Separated hosted capacity/storage, served volume, and transfers for a wilaya."
+      },
+      "WilayaSummary": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_fr": {
+            "type": "string",
+            "title": "Name Fr"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "hosted_asset_count": {
+            "type": "integer",
+            "title": "Hosted Asset Count"
+          },
+          "served_asset_count": {
+            "type": "integer",
+            "title": "Served Asset Count"
+          },
+          "hosted_capacity_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosted Capacity Mm3"
+          },
+          "hosted_storage_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hosted Storage Mm3"
+          },
+          "served_volume_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Served Volume Mm3"
+          },
+          "latest_demand_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Demand Mm3"
+          },
+          "coverage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Pct"
+          },
+          "status_badges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Status Badges"
+          },
+          "data_available": {
+            "type": "boolean",
+            "title": "Data Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name_en",
+          "name_fr",
+          "hosted_asset_count",
+          "served_asset_count",
+          "data_available"
+        ],
+        "title": "WilayaSummary",
+        "description": "Summary entry for GET /api/v1/wilayas."
+      }
+    }
+  }
+}

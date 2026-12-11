@@ -1,0 +1,4 @@
+wilaya_code,period,sector,value,unit,status,source_note
+16,2025-01,domestic,2500000,m3,OBSERVED,Municipal metered demand
+16,2025-01,agriculture,3.75,hm3,ESTIMATED,Irrigation district estimate
+16,2025-01,industry,1.8,Mm3,OBSERVED,Industrial zone supply report
