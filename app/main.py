@@ -11,13 +11,18 @@ from app.api.router import api_v1_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
-from app.persistence.session import init_db
+from app.ingestion.seed import seed_if_empty
+from app.persistence.session import SessionLocal, init_db
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     """Initialize application resources on startup."""
+    settings = get_settings()
     init_db()
+    if settings.auto_seed_demo:
+        with SessionLocal() as db:
+            seed_if_empty(db)
     yield
 
 

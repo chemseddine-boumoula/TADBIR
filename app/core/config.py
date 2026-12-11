@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     max_csv_size_bytes: int = 10 * 1024 * 1024
     csv_upload_dir: str = "./data/uploads"
     ai_enabled: bool = False
+    auto_seed_demo: bool = True
 
 
 @lru_cache(maxsize=1)

@@ -1,10 +1,20 @@
-"""Base repository abstractions for SQLAlchemy persistence."""
+"""SQLAlchemy repositories for TADBIR persistence."""
 
+from datetime import date
 from typing import Generic, TypeVar
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.persistence.models import (
+    AssetServiceLink,
+    Observation,
+    SectorDemand,
+    Source,
+    Transfer,
+    WaterAsset,
+    Wilaya,
+)
 from app.persistence.session import Base
 
 ModelT = TypeVar("ModelT", bound=Base)
@@ -29,3 +39,215 @@ class BaseRepository(Generic[ModelT]):
         """Stage an entity in the current session."""
         self.db.add(instance)
         return instance
+
+
+class WilayaRepository(BaseRepository[Wilaya]):
+    """Repository for Algeria's 69 wilayas."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Wilaya)
+
+    def list_ordered(self) -> list[Wilaya]:
+        """Return all wilayas ordered by code ('01'..'69')."""
+        stmt = select(Wilaya).order_by(Wilaya.code.asc())
+        return list(self.db.scalars(stmt).all())
+
+    def get_by_code(self, code: str) -> Wilaya | None:
+        """Fetch a single wilaya by its 2-character code."""
+        return self.db.get(Wilaya, code)
+
+    def count(self) -> int:
+        """Return total number of wilayas persisted."""
+        return int(self.db.scalar(select(func.count()).select_from(Wilaya)) or 0)
+
+
+class SourceRepository(BaseRepository[Source]):
+    """Repository for data provenance sources."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Source)
+
+    def get_by_code(self, code: str) -> Source | None:
+        """Fetch a source by unique code."""
+        stmt = select(Source).where(Source.code == code)
+        return self.db.scalar(stmt)
+
+    def get_or_create(
+        self,
+        *,
+        code: str,
+        name: str,
+        source_type: str,
+        organization: str | None = None,
+        description: str | None = None,
+    ) -> Source:
+        """Return existing source or create a new one."""
+        existing = self.get_by_code(code)
+        if existing is not None:
+            return existing
+        source = Source(
+            code=code,
+            name=name,
+            source_type=source_type,
+            organization=organization,
+            description=description,
+        )
+        self.db.add(source)
+        self.db.flush()
+        return source
+
+
+class ResourceRepository:
+    """Repository for water assets, reservoirs, service links, transfers, and observations."""
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def list_assets(
+        self,
+        *,
+        wilaya_code: str | None = None,
+        role: str | None = None,
+    ) -> list[WaterAsset]:
+        """List water assets optionally filtered by wilaya and role ('hosted' or 'serves')."""
+        stmt = (
+            select(WaterAsset)
+            .options(
+                joinedload(WaterAsset.reservoir),
+                joinedload(WaterAsset.source),
+                selectinload(WaterAsset.service_links),
+            )
+            .order_by(WaterAsset.code.asc())
+        )
+
+        if wilaya_code is not None:
+            if role == "hosted":
+                stmt = stmt.where(WaterAsset.host_wilaya_code == wilaya_code)
+            elif role == "serves":
+                served_subq = select(AssetServiceLink.asset_id).where(
+                    AssetServiceLink.wilaya_code == wilaya_code
+                )
+                stmt = stmt.where(WaterAsset.id.in_(served_subq))
+            else:
+                served_subq = select(AssetServiceLink.asset_id).where(
+                    AssetServiceLink.wilaya_code == wilaya_code
+                )
+                stmt = stmt.where(
+                    or_(
+                        WaterAsset.host_wilaya_code == wilaya_code,
+                        WaterAsset.id.in_(served_subq),
+                    )
+                )
+
+        return list(self.db.scalars(stmt).unique().all())
+
+    def get_asset(self, asset_id: int) -> WaterAsset | None:
+        """Fetch a single water asset with reservoir and service links."""
+        stmt = (
+            select(WaterAsset)
+            .options(
+                joinedload(WaterAsset.reservoir),
+                joinedload(WaterAsset.source),
+                selectinload(WaterAsset.service_links),
+            )
+            .where(WaterAsset.id == asset_id)
+        )
+        return self.db.scalar(stmt)
+
+    def list_observations(
+        self,
+        *,
+        asset_id: int | None = None,
+        variable: str | None = None,
+        period_from: date | None = None,
+        period_to: date | None = None,
+    ) -> list[Observation]:
+        """List asset observations filtered by asset, variable, and period bounds."""
+        stmt = (
+            select(Observation)
+            .options(joinedload(Observation.asset), joinedload(Observation.source))
+            .order_by(Observation.asset_id.asc(), Observation.period_start.asc())
+        )
+        if asset_id is not None:
+            stmt = stmt.where(Observation.asset_id == asset_id)
+        if variable is not None:
+            stmt = stmt.where(Observation.variable == variable)
+        if period_from is not None:
+            stmt = stmt.where(Observation.period_start >= period_from)
+        if period_to is not None:
+            stmt = stmt.where(Observation.period_end <= period_to)
+        return list(self.db.scalars(stmt).all())
+
+    def latest_observations_map(self, variable: str) -> dict[int, Observation]:
+        """Return the latest Observation per asset_id for a given variable."""
+        stmt = (
+            select(Observation)
+            .where(Observation.variable == variable)
+            .order_by(Observation.asset_id.asc(), Observation.period_start.desc())
+        )
+        latest: dict[int, Observation] = {}
+        for obs in self.db.scalars(stmt).all():
+            if obs.asset_id not in latest:
+                latest[obs.asset_id] = obs
+        return latest
+
+    def list_service_links(
+        self,
+        *,
+        wilaya_code: str | None = None,
+        asset_id: int | None = None,
+    ) -> list[AssetServiceLink]:
+        """List asset service links optionally filtered by wilaya or asset."""
+        stmt = select(AssetServiceLink).order_by(
+            AssetServiceLink.asset_id.asc(),
+            AssetServiceLink.period_start.desc(),
+            AssetServiceLink.wilaya_code.asc(),
+        )
+        if wilaya_code is not None:
+            stmt = stmt.where(AssetServiceLink.wilaya_code == wilaya_code)
+        if asset_id is not None:
+            stmt = stmt.where(AssetServiceLink.asset_id == asset_id)
+        return list(self.db.scalars(stmt).all())
+
+    def list_transfers(
+        self,
+        *,
+        wilaya_code: str | None = None,
+        period_start: date | None = None,
+        period_end: date | None = None,
+    ) -> list[Transfer]:
+        """List inter-wilaya transfers."""
+        stmt = select(Transfer).order_by(Transfer.period_start.desc(), Transfer.code.asc())
+        if wilaya_code is not None:
+            stmt = stmt.where(
+                or_(
+                    Transfer.from_wilaya_code == wilaya_code,
+                    Transfer.to_wilaya_code == wilaya_code,
+                )
+            )
+        if period_start is not None:
+            stmt = stmt.where(Transfer.period_start >= period_start)
+        if period_end is not None:
+            stmt = stmt.where(Transfer.period_end <= period_end)
+        return list(self.db.scalars(stmt).all())
+
+    def list_demands(
+        self,
+        *,
+        wilaya_code: str | None = None,
+        period_from: date | None = None,
+        period_to: date | None = None,
+    ) -> list[SectorDemand]:
+        """List sector demands."""
+        stmt = select(SectorDemand).order_by(
+            SectorDemand.wilaya_code.asc(),
+            SectorDemand.period_start.asc(),
+            SectorDemand.sector.asc(),
+        )
+        if wilaya_code is not None:
+            stmt = stmt.where(SectorDemand.wilaya_code == wilaya_code)
+        if period_from is not None:
+            stmt = stmt.where(SectorDemand.period_start >= period_from)
+        if period_to is not None:
+            stmt = stmt.where(SectorDemand.period_end <= period_to)
+        return list(self.db.scalars(stmt).all())
