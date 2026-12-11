@@ -82,10 +82,21 @@ class ScenarioService:
                 )
 
         if payload.ai_inference_id is not None:
-            if self.scenario_repo.get_model_inference(payload.ai_inference_id) is None:
+            inference = self.scenario_repo.get_model_inference(payload.ai_inference_id)
+            if inference is None:
                 raise NotFoundError(
                     message=f"ModelInference {payload.ai_inference_id} not found",
                     details=[{"field": "ai_inference_id", "issue": "inference not found"}],
+                )
+            if inference.predicted_value is not None and inference.target_variable != "inflow":
+                raise ValidationError(
+                    message="Only 'inflow' inferences can feed a scenario",
+                    details=[
+                        {
+                            "field": "ai_inference_id",
+                            "issue": f"target_variable is '{inference.target_variable}', expected 'inflow'",
+                        }
+                    ],
                 )
 
         dedup_wilayas = list(dict.fromkeys(payload.wilaya_codes))
@@ -345,7 +356,7 @@ class ScenarioService:
         ai_delta = 0.0
         if ai_inf_id is not None:
             inf = self.scenario_repo.get_model_inference(ai_inf_id)
-            if inf is not None and inf.predicted_value is not None:
+            if inf is not None and inf.predicted_value is not None and inf.target_variable == "inflow":
                 # AI output can optionally enter scenario as an exogenous delta input only
                 ai_delta = inf.predicted_value
 

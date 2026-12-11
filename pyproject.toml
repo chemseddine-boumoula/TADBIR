@@ -28,3 +28,6 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra -q"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
