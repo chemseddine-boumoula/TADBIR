@@ -1,4 +1,4 @@
 asset_code,period,variable,value,unit,status,source_note
-AST-SIM-01,2025-01,storage,92500000,m3,OBSERVED,Gauge reading
-AST-SIM-01,2025-01,inflow,12.4,hm3,OBSERVED,Weir inflow measurement
-AST-SIM-01,2025-01,release,10.1,Mm3,OBSERVED,Outlet gate log
+AST-SIM-01,2025-01,storage,92500000,m3,SIMULATED,Gauge reading
+AST-SIM-01,2025-01,inflow,12.4,hm3,SIMULATED,Weir inflow measurement
+AST-SIM-01,2025-01,release,10.1,Mm3,SIMULATED,Outlet gate log
