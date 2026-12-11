@@ -443,3 +443,19 @@ class DatasetRepository(BaseRepository[DatasetFile]):
             )
         ).all()
         return {(r[0], r[1], r[2], r[3]) for r in rows}
+
+
+class ModelInferenceRepository(BaseRepository[ModelInference]):
+    """Repository for persisted AI adapter inference records."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, ModelInference)
+
+    def list_for_wilaya(self, wilaya_code: str) -> list[ModelInference]:
+        """Return persisted inferences for a wilaya ordered newest first."""
+        stmt = (
+            select(ModelInference)
+            .where(ModelInference.wilaya_code == wilaya_code)
+            .order_by(ModelInference.created_at.desc(), ModelInference.id.desc())
+        )
+        return list(self.db.scalars(stmt).all())

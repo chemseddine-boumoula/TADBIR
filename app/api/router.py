@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.api.ai import router as ai_router
 from app.api.allocations import router as allocations_router
 from app.api.assets import router as assets_router
 from app.api.datasets import router as datasets_router
@@ -24,3 +25,4 @@ api_v1_router.include_router(scenarios_router)
 api_v1_router.include_router(allocations_router)
 api_v1_router.include_router(decisions_router)
 api_v1_router.include_router(datasets_router)
+api_v1_router.include_router(ai_router)

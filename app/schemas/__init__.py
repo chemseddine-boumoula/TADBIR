@@ -1,5 +1,6 @@
 """API request and response schemas."""
 
+from app.schemas.ai import ModelCard, ModelPrediction
 from app.schemas.common import (
     ErrorBody,
     ErrorDetail,
@@ -17,6 +18,8 @@ __all__ = [
     "ErrorResponse",
     "HealthResponse",
     "MeasurementRecord",
+    "ModelCard",
+    "ModelPrediction",
     "ORMBaseSchema",
     "SectorBreakdown",
     "WilayaCode",
