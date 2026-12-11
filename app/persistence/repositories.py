@@ -10,7 +10,9 @@ from app.persistence.models import (
     AllocationResult,
     AllocationRun,
     AssetServiceLink,
+    DatasetColumnMapping,
     DatasetFile,
+    DatasetStagingRow,
     Decision,
     ModelInference,
     Observation,
@@ -354,3 +356,90 @@ class DecisionRepository(BaseRepository[Decision]):
         if decision_status is not None:
             stmt = stmt.where(Decision.decision_status == decision_status)
         return list(self.db.scalars(stmt).all())
+
+
+class DatasetRepository(BaseRepository[DatasetFile]):
+    """Repository for CSV upload metadata, column mappings, and staged rows."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, DatasetFile)
+
+    def get_with_details(self, dataset_id: int) -> DatasetFile | None:
+        """Fetch a DatasetFile with source, mappings, and ordered staging rows."""
+        stmt = (
+            select(DatasetFile)
+            .options(
+                joinedload(DatasetFile.source),
+                selectinload(DatasetFile.column_mappings),
+                selectinload(DatasetFile.staging_rows),
+            )
+            .where(DatasetFile.id == dataset_id)
+        )
+        return self.db.scalar(stmt)
+
+    def list_datasets(
+        self,
+        *,
+        category: str | None = None,
+        upload_status: str | None = None,
+    ) -> list[DatasetFile]:
+        """List uploaded datasets newest first with optional category/status filters."""
+        stmt = (
+            select(DatasetFile)
+            .options(joinedload(DatasetFile.source))
+            .order_by(DatasetFile.created_at.desc(), DatasetFile.id.desc())
+        )
+        if category is not None:
+            stmt = stmt.where(DatasetFile.category == category)
+        if upload_status is not None:
+            stmt = stmt.where(DatasetFile.upload_status == upload_status)
+        return list(self.db.scalars(stmt).all())
+
+    def replace_mappings(self, dataset: DatasetFile, mappings: list[DatasetColumnMapping]) -> None:
+        """Replace column mappings atomically before staging."""
+        dataset.column_mappings.clear()
+        self.db.flush()
+        for entry in mappings:
+            dataset.column_mappings.append(entry)
+        self.db.flush()
+
+    def replace_staging_rows(self, dataset: DatasetFile, rows: list[DatasetStagingRow]) -> None:
+        """Replace staged rows atomically on validation/staging."""
+        dataset.staging_rows.clear()
+        self.db.flush()
+        for row in rows:
+            dataset.staging_rows.append(row)
+        self.db.flush()
+
+    def get_wilaya_codes_set(self) -> set[str]:
+        """Return set of all valid wilaya codes currently persisted."""
+        return set(self.db.scalars(select(Wilaya.code)).all())
+
+    def get_assets_by_code(self) -> dict[str, WaterAsset]:
+        """Return mapping of WaterAsset.code -> WaterAsset."""
+        assets = self.db.scalars(select(WaterAsset)).all()
+        return {a.code: a for a in assets}
+
+    def existing_sector_demand_keys(self) -> set[tuple[str, date, date, str]]:
+        """Return existing (wilaya_code, period_start, period_end, sector) keys."""
+        rows = self.db.execute(
+            select(
+                SectorDemand.wilaya_code,
+                SectorDemand.period_start,
+                SectorDemand.period_end,
+                SectorDemand.sector,
+            )
+        ).all()
+        return {(r[0], r[1], r[2], r[3]) for r in rows}
+
+    def existing_observation_keys(self) -> set[tuple[int, str, date, date]]:
+        """Return existing (asset_id, variable, period_start, period_end) keys."""
+        rows = self.db.execute(
+            select(
+                Observation.asset_id,
+                Observation.variable,
+                Observation.period_start,
+                Observation.period_end,
+            )
+        ).all()
+        return {(r[0], r[1], r[2], r[3]) for r in rows}

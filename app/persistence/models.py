@@ -151,6 +151,7 @@ class DatasetStagingRow(Base):
     period_start: Mapped[date | None] = mapped_column(Date, nullable=True)
     period_end: Mapped[date | None] = mapped_column(Date, nullable=True)
     variable: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    original_variable: Mapped[str | None] = mapped_column(String(64), nullable=True)
     value_canonical: Mapped[float | None] = mapped_column(Float, nullable=True)
     unit_canonical: Mapped[str] = mapped_column(String(16), default=CANONICAL_VOLUME_UNIT, nullable=False)
     original_value: Mapped[float | None] = mapped_column(Float, nullable=True)
