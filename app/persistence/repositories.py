@@ -8,7 +8,12 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.persistence.models import (
     AssetServiceLink,
+    DatasetFile,
+    ModelInference,
     Observation,
+    Scenario,
+    ScenarioInput,
+    ScenarioResult,
     SectorDemand,
     Source,
     Transfer,
@@ -161,6 +166,7 @@ class ResourceRepository:
         variable: str | None = None,
         period_from: date | None = None,
         period_to: date | None = None,
+        dataset_file_id: int | None = None,
     ) -> list[Observation]:
         """List asset observations filtered by asset, variable, and period bounds."""
         stmt = (
@@ -176,6 +182,8 @@ class ResourceRepository:
             stmt = stmt.where(Observation.period_start >= period_from)
         if period_to is not None:
             stmt = stmt.where(Observation.period_end <= period_to)
+        if dataset_file_id is not None:
+            stmt = stmt.where(Observation.dataset_file_id == dataset_file_id)
         return list(self.db.scalars(stmt).all())
 
     def latest_observations_map(self, variable: str) -> dict[int, Observation]:
@@ -237,6 +245,7 @@ class ResourceRepository:
         wilaya_code: str | None = None,
         period_from: date | None = None,
         period_to: date | None = None,
+        dataset_file_id: int | None = None,
     ) -> list[SectorDemand]:
         """List sector demands."""
         stmt = select(SectorDemand).order_by(
@@ -250,4 +259,46 @@ class ResourceRepository:
             stmt = stmt.where(SectorDemand.period_start >= period_from)
         if period_to is not None:
             stmt = stmt.where(SectorDemand.period_end <= period_to)
+        if dataset_file_id is not None:
+            stmt = stmt.where(SectorDemand.dataset_file_id == dataset_file_id)
         return list(self.db.scalars(stmt).all())
+
+
+class ScenarioRepository(BaseRepository[Scenario]):
+    """Repository for scenarios, inputs, and simulated monthly results."""
+
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Scenario)
+
+    def get_with_details(self, scenario_id: int) -> Scenario | None:
+        """Fetch scenario with inputs and ordered monthly results."""
+        stmt = (
+            select(Scenario)
+            .options(
+                selectinload(Scenario.inputs),
+                selectinload(Scenario.results),
+            )
+            .where(Scenario.id == scenario_id)
+        )
+        return self.db.scalar(stmt)
+
+    def get_dataset_file(self, dataset_file_id: int) -> DatasetFile | None:
+        """Fetch an optional DatasetFile reference."""
+        return self.db.get(DatasetFile, dataset_file_id)
+
+    def get_model_inference(self, inference_id: int) -> ModelInference | None:
+        """Fetch an optional AI inference record."""
+        return self.db.get(ModelInference, inference_id)
+
+    def replace_results(self, scenario: Scenario, results: list[ScenarioResult]) -> None:
+        """Replace stored scenario results atomically for a fresh run."""
+        scenario.results.clear()
+        self.db.flush()
+        for row in results:
+            scenario.results.append(row)
+        self.db.flush()
+
+    def add_input(self, scenario_input: ScenarioInput) -> ScenarioInput:
+        """Attach a ScenarioInput row."""
+        self.db.add(scenario_input)
+        return scenario_input
