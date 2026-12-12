@@ -3,3 +3,11 @@ pycache/
 *.pyc
 *.db
 .env
+*.bak*
+*.egg-info/
+.env.local
+.venv/
+tadbir.db.bak*
+*.db.bak*
+pycache/
+*.pyc

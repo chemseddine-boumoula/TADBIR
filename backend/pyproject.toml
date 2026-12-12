@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tadbir-backend"
+version = "0.1.0"
+description = "TADBIR - National Water-Resource Decision Support Platform Backend for Algeria"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "SQLAlchemy>=2.0.0",
+    "pandas>=2.2.0",
+    "python-multipart>=0.0.9",
+    "PuLP>=2.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

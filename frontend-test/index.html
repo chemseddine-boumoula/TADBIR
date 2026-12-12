@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TADBIR - Test UI</title>
+<style>
+:root{--bg:#edf1f0;--card:#fff;--ink:#102a33;--mut:#5c7078;--basin:#0f3d4c;--river:#1f7a8c;--silt:#c9a36b;--bad:#b5452f;--ok:#2f7d5b;--line:#d3dcdb}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1a20;--card:#12272f;--ink:#e3eceb;--mut:#8fa6ad;--basin:#071e26;--line:#25414a;--river:#4fb0c2;--silt:#d4b077}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
+header{background:var(--basin);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:20px;margin:0 0 0 8px}
+header input{flex:1;min-width:180px;direction:ltr;padding:6px 8px;border:1px solid #3a6573;background:#0b3140;color:#fff;border-radius:4px}
+#health{font-size:13px;padding:2px 8px;border-radius:10px;background:#555}
+#health.ok{background:var(--ok)}#health.bad{background:var(--bad)}
+nav{display:flex;gap:2px;background:var(--basin);padding:0 10px;overflow-x:auto}
+nav button{background:none;border:0;color:#a9c4cc;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:var(--silt)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--silt);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:14px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:10px 0 4px}
+svg#map{width:100%;height:auto;max-height:70vh;background:var(--card)}
+svg#map path{stroke:var(--bg);stroke-width:.04;cursor:pointer}
+svg#map path:hover{stroke:var(--ink);stroke-width:.1}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-inline-end:4px;vertical-align:-1px;border:1px solid var(--line)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+button.act{background:var(--river);color:#fff;border:0;border-radius:4px;padding:8px 16px;font:inherit;cursor:pointer;margin:10px 0 0 6px}
+button.act.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+button.act.bad{background:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:start}
+.badge{font-size:12px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mut)}
+.badge.SIMULATED{color:var(--river);border-color:var(--river)}.badge.OBSERVED{color:var(--ok);border-color:var(--ok)}.badge.ESTIMATED{color:var(--silt);border-color:var(--silt)}
+.err{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);padding:8px;border-radius:4px;margin:8px 0;white-space:pre-wrap;direction:ltr;text-align:left}
+.empty{color:var(--mut);padding:10px 0}
+pre{direction:ltr;text-align:left;overflow:auto;max-height:260px;background:var(--bg);padding:8px;border-radius:4px;font-size:12px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--river)}
+.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+#list{max-height:360px;overflow:auto}
+#list div{padding:5px 4px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between}
+#list div:hover{background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <h1>TADBIR</h1>
+  <input id="base" value="http://localhost:8000/api/v1" aria-label="API address">
+  <button class="act alt" style="margin:0;color:#fff;border-color:#3a6573" onclick="boot()">Connect</button>
+  <span id="health">Disconnected</span>
+</header>
+<nav id="nav">
+  <button data-t="overview" class="on">National overview</button>
+  <button data-t="profile">Wilaya profile</button>
+  <button data-t="sim">Simulator</button>
+  <button data-t="alloc">Allocation</button>
+  <button data-t="hist">Decision history</button>
+  <button data-t="ai">AI forecast</button>
+</nav>
+<main>
+<div id="msg"></div>
+
+<section id="overview" class="on">
+  <div class="grid">
+    <div class="card"><h2>Wilaya map</h2><svg id="map" role="img" aria-label="Map of Algeria"></svg>
+      <div class="legend"><span><i style="background:var(--river)"></i>Full data</span><span><i style="background:var(--silt)"></i>Partial</span><span><i style="background:repeating-linear-gradient(45deg,#9aa6a9,#9aa6a9 2px,#cfd6d7 2px,#cfd6d7 4px)"></i>No data</span></div></div>
+    <div class="card"><h2>Wilayas</h2><input id="q" placeholder="Search by name or code"><div id="list"></div><div id="kpi" class="empty"></div></div>
+  </div>
+</section>
+
+<section id="profile"><div class="card"><h2>Wilaya profile <span id="pcode"></span></h2><div id="pbody" class="empty">Select a wilaya on the map.</div></div></section>
+
+<section id="sim"><div class="card"><h2>New scenario</h2>
+  <div class="row">
+    <div><label>Wilaya code</label><input id="s_w" value="16" maxlength="2"></div>
+    <div><label>From (YYYY-MM)</label><input id="s_from" value="2024-01"></div>
+    <div><label>To (YYYY-MM)</label><input id="s_to" value="2024-12"></div>
+    <div><label>Rainfall case</label><select id="s_inflow"><option>low</option><option selected>central</option><option>high</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>Industry change %</label><input id="s_ind" type="number" value="0"></div>
+    <div><label>Services change %</label><input id="s_srv" type="number" value="5"></div>
+    <div><label>Agriculture change %</label><input id="s_agr" type="number" value="0"></div>
+    <div><label>Loss fraction (0-1)</label><input id="s_loss" type="number" step="0.05" value="0.25"></div>
+  </div>
+  <button class="act" onclick="runScenario()">Create and run</button>
+  <div id="sres"></div></div></section>
+
+<section id="alloc"><div class="card"><h2>Compare allocation methods</h2>
+  <div class="row"><div><label>Scenario ID</label><input id="a_scn" dir="ltr" placeholder="Filled automatically after simulation"></div></div>
+  <button class="act" onclick="compare()">Compare methods</button>
+  <div id="ares"></div></div></section>
+
+<section id="hist"><div class="card"><h2>Decision history</h2>
+  <div class="row"><div><label>Wilaya (optional)</label><input id="h_w" maxlength="2"></div></div>
+  <button class="act" onclick="loadHist()">Load history</button><div id="hres"></div></div></section>
+<section id="ai"><div class="card"><h2>AI forecast (MIZAN LSTM) - 2027</h2>
+  <div class="row">
+    <div><label>Wilaya code (01-58)</label><input id="ai_w1" value="16" maxlength="2"></div>
+    <div><label>Compare with (optional)</label><input id="ai_w2" value="01" maxlength="2"></div>
+    <div><label>Indicator</label><select id="ai_t"><option>crisis_probability</option><option>wai</option></select></div>
+  </div>
+  <button class="act" onclick="runAI()">Forecast 2027</button><button class="act alt" onclick="aiCard()">Model card</button>
+  <div id="ai_res"></div></div></section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let WIL=[],COV={},cur=null,lastRun=null;
+const api=()=>$('base').value.replace(/\/$/,'');
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function show(e){$('msg').innerHTML=e?`<div class="err">${esc(e)}</div>`:''}
+async function call(path,opt){
+  let r;
+  try{r=await fetch(api()+path,opt&&{...opt,headers:{'Content-Type':'application/json'},body:opt.body&&JSON.stringify(opt.body)})}
+  catch(e){throw new Error('Cannot reach the server. Check it is running and CORS is enabled.\n'+e.message)}
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=t}
+  if(!r.ok)throw new Error(r.status+' '+path+'\n'+(typeof j==='string'?j:JSON.stringify(j,null,2)));
+  return j;
+}
+const raw=o=>`<details><summary>Raw JSON</summary><pre>${esc(JSON.stringify(o,null,2))}</pre></details>`;
+// measure → text
+function m(x){if(x==null)return '<span class="empty">No data</span>';
+  if(typeof x!=='object')return esc(x);
+  if('value' in x)return `${esc(x.value)} ${esc(x.unit||'')} ${x.status?`<span class="badge ${esc(x.status)}">${esc(x.status)}</span>`:''}`;
+  return esc(JSON.stringify(x))}
+
+nav.onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t))}
+
+function level(x){ if(!x||x.data_available===false)return 'none'; const p=x.coverage_pct;
+  if(p==null||p<=0)return 'none'; return p>=99.5?'full':'partial'}
+const COL={full:'var(--river)',partial:'var(--silt)',none:'#aeb8ba'};
+
+async function boot(){
+  show('');$('health').className='';$('health').textContent='Connecting...';
+  try{
+    const w=await call('/wilayas');WIL=Array.isArray(w)?w:(w.wilayas||w.items||[]);
+    WIL.forEach(x=>COV[x.code]=level(x));
+    const g=await call('/geo/wilayas');drawMap(g);drawList();
+    $('health').className='ok';$('health').textContent=`Connected · ${WIL.length} wilayas`;
+    const full=Object.values(COV).filter(x=>x==='full').length,part=Object.values(COV).filter(x=>x==='partial').length;
+    $('kpi').innerHTML=`Full data: <b>${full}</b> · Partial: <b>${part}</b> · None: <b>${WIL.length-full-part}</b>`;
+  }catch(e){$('health').className='bad';$('health').textContent='Failed';show(e.message)}
+}
+function drawMap(g){
+  var feats=g.features||[];
+  function rings(f){var c=f.geometry.coordinates,t=f.geometry.type;return t==='Polygon'?[c]:(t==='MultiPolygon'?c:[]);}
+  var all=[];
+  feats.forEach(function(f){
+    if(f.geometry.type==='Point'){all.push(f.geometry.coordinates);}
+    else{rings(f).forEach(function(p){p[0].forEach(function(q){all.push(q);});});}
+  });
+  var xs=all.map(function(p){return p[0];}),ys=all.map(function(p){return p[1];});
+  var minx=Math.min.apply(null,xs),maxx=Math.max.apply(null,xs),miny=Math.min.apply(null,ys),maxy=Math.max.apply(null,ys);
+  var k=Math.cos(28*Math.PI/180),pad=1;
+  function px(x){return ((x-minx+pad)*k).toFixed(3);}
+  function py(y){return (maxy-y+pad).toFixed(3);}
+  $('map').setAttribute('viewBox','0 0 '+((maxx-minx+2*pad)*k).toFixed(2)+' '+(maxy-miny+2*pad).toFixed(2));
+  var out='<defs><pattern id="h" width=".5" height=".5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".5" height=".5" fill="#cfd6d7"/><rect width=".2" height=".5" fill="#9aa6a9"/></pattern></defs>';
+  feats.forEach(function(f){
+    var code=String(f.properties.code),l=COV[code]||'none',fill=(l==='none')?'url(#h)':COL[l];
+    var pct=(f.properties.coverage_pct==null)?'-':f.properties.coverage_pct;
+    var tt='<title>'+esc(code)+' '+esc(f.properties.name_fr||'')+' - '+esc(pct)+'%</title>';
+    if(f.geometry.type==='Point'){
+      var c=f.geometry.coordinates;
+      out+='<circle cx="'+px(c[0])+'" cy="'+py(c[1])+'" r=".22" fill="'+fill+'" stroke="#888" stroke-width=".03" data-c="'+esc(code)+'" style="cursor:pointer">'+tt+'</circle>';
+    }else{
+      var d=rings(f).map(function(p){return p.map(function(r){return 'M'+r.map(function(q){return px(q[0])+','+py(q[1]);}).join('L')+'Z';}).join('');}).join('');
+      out+='<path d="'+d+'" fill="'+fill+'" fill-rule="evenodd" data-c="'+esc(code)+'">'+tt+'</path>';
+    }
+  });
+  $('map').innerHTML=out;
+  $('map').onclick=function(e){var el=e.target.closest('[data-c]');if(el)openProfile(el.dataset.c);};
+  if(g.is_placeholder)show('Note: map shows placeholder points because the wilaya boundaries file is not in the backend yet.');
+}
+function drawList(){const q=$('q').value.toLowerCase();
+  $('list').innerHTML=WIL.filter(x=>!q||(x.code+' '+(x.name_fr||'')+' '+(x.name_ar||'')).toLowerCase().includes(q))
+   .map(x=>`<div data-c="${esc(x.code)}"><span>${esc(x.code)} · ${esc(x.name_en||x.name_fr)}</span><span style="color:${COL[COV[x.code]]}">${x.coverage_pct!=null?esc(x.coverage_pct)+'%':'—'} ●</span></div>`).join('')||'<div class="empty">No results</div>';
+  $('list').onclick=e=>{const c=e.target.closest('div')?.dataset.c;if(c)openProfile(c)}}
+$('q').oninput=drawList;
+
+async function openProfile(code){
+  cur=code;$('s_w').value=code;$('h_w').value=code;tab('profile');$('pcode').textContent=code;$('pbody').innerHTML='Loading...';
+  try{const p=await call('/wilayas/'+code);const w=p.wilaya||p;
+    const ld=(w.latest_demand||{}),dem=(p.demand||w.demand||Object.entries(ld.by_sector||{}).map(([sector,value])=>({sector,value}))),as=(p.assets||w.assets||[]);
+    $('pbody').innerHTML=`<h3>${esc(w.name_fr||'')} — ${esc(w.name_en||'')}</h3>
+    <div>Coverage: ${esc(w.coverage_pct==null?'-':w.coverage_pct+'%')}</div>
+    <h3>Demand by sector</h3>${dem.length?`<table>${dem.map(d=>`<tr><td>${esc(d.sector)}</td><td>${m(d.annual??d.value??null)}</td></tr>`).join('')}</table>`:'<div class="empty">No data</div>'}
+    <h3>Water assets</h3>${as.length?`<table>${as.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.type)}</td><td>${esc(a.role||'')}</td><td>${esc(a.share_to_this_wilaya??'')}</td></tr>`).join('')}</table>`:'<div class="empty">No assets</div>'}
+    <button class="act" onclick="tab('sim')">Simulate this wilaya</button><button class="act alt" onclick="tab('alloc')">Allocation</button>${raw(p)}`;
+  }catch(e){$('pbody').innerHTML='';show(e.message)}
+}
+
+var lastWil=null;
+async function runScenario(){
+  show('');$('sres').innerHTML='Running...';
+  try{
+    var w=$('s_w').value.trim().padStart(2,'0');
+    var body={name:'Test '+new Date().toISOString().slice(0,16),scope_type:'wilaya',wilaya_codes:[w],period_from:$('s_from').value,period_to:$('s_to').value,inflow_case:$('s_inflow').value,sector_demand_pct_changes:{industry:+$('s_ind').value,services:+$('s_srv').value,agriculture:+$('s_agr').value},loss_fraction:+$('s_loss').value};
+    var s=await call('/scenarios',{method:'POST',body:body});
+    var r=await call('/scenarios/'+s.id+'/run',{method:'POST',body:{}});
+    lastWil=w;$('a_scn').value=s.id;
+    $('sres').innerHTML='<h3>Done: scenario '+esc(s.id)+' - '+esc(r.run_status||'')+'</h3>'+raw(r)+'<button class="act" onclick="goAlloc()">Open in Allocation</button>';
+  }catch(e){$('sres').innerHTML='';show(e.message)}
+}
+function goAlloc(){tab('alloc');compare();}
+let lastAlloc=null;
+async function compare(){
+  show('');var id=$('a_scn').value.trim();
+  if(!id){show('Run a scenario first or enter its ID.');return}
+  $('ares').innerHTML='Computing...';
+  try{
+    var r=await call('/allocations/compare',{method:'POST',body:{scenario_id:+id}});
+    lastAlloc=r;
+    var ms=r.results||[];
+    var h='<div>Supply: '+esc(r.available_supply_mm3)+' Mm3 '+(r.status_badges||[]).map(function(b){return '<span class="badge '+esc(b)+'">'+esc(b)+'</span>';}).join(' ')+'</div>';
+    if(r.missing_data)h+='<div class="err">Missing data: '+esc((r.missing_fields||[]).join(', '))+'</div>';
+    h+='<div class="methods">';
+    ms.forEach(function(x,i){
+      h+='<div class="card"><h3>'+esc(x.method)+' <span class="badge '+esc(x.simulation_status)+'">'+esc(x.simulation_status)+'</span></h3>';
+      Object.keys(x.sectors||{}).forEach(function(k){
+        var v=x.sectors[k],pct=(v.coverage_pct==null)?0:v.coverage_pct;
+        h+='<div>'+esc(k)+': '+esc(pct)+'% ('+esc(v.delivered_mm3)+' / '+esc(v.demand_mm3)+' Mm3)<div class="bar"><b style="width:'+Math.min(100,pct)+'%"></b></div></div>';
+      });
+      h+='<div style="margin-top:6px">Unmet: '+esc(x.total_unmet_mm3)+' Mm3 | Worst-served: '+esc(x.worst_served_coverage_pct==null?'-':x.worst_served_coverage_pct)+'%</div>';
+      if((x.binding_constraints||[]).length)h+='<div class="empty">Binding constraints: '+x.binding_constraints.map(esc).join(', ')+'</div>';
+      h+='<input id="reason'+i+'" placeholder="Reason (required for modify/reject)">';
+      h+='<button class="act" data-i="'+i+'" data-a="ACCEPT">Accept</button><button class="act alt" data-i="'+i+'" data-a="MODIFY">Modify</button><button class="act bad" data-i="'+i+'" data-a="REJECT">Reject</button></div>';
+    });
+    h+='</div>'+raw(r);
+    $('ares').innerHTML=h;
+    $('ares').onclick=function(e){var b=e.target.closest('button[data-a]');if(b)decide(+b.dataset.i,b.dataset.a);};
+  }catch(e){$('ares').innerHTML='';show(e.message)}
+}
+async function decide(i,action){
+  show('');var x=lastAlloc.results[i],reason=$('reason'+i).value.trim();
+  if(action!=='ACCEPT'&&!reason){show('Enter a reason first.');return}
+  var st={ACCEPT:'APPROVED',MODIFY:'DRAFT',REJECT:'REJECTED'}[action];
+  var body={wilaya_code:lastAlloc.wilaya_code||lastWil||$('s_w').value.trim().padStart(2,'0'),scenario_id:lastAlloc.scenario_id,allocation_run_id:lastAlloc.allocation_run_id,title:action+' '+x.method,chosen_method:x.method,rationale:reason||'Accepted as computed',decided_by:'demo-user',decision_status:st};
+  try{await call('/decisions',{method:'POST',body:body});alert('Decision saved');tab('hist');loadHist();}catch(e){show(e.message)}
+}
+async function loadHist(){
+  var w=$('h_w').value.trim();
+  try{
+    var h=await call('/decisions'+(w?'?wilaya='+w:''));var a=h.items||[];
+    $('hres').innerHTML=a.length?'<table><tr><th>Date</th><th>Wilaya</th><th>Status</th><th>Method</th><th>Rationale</th></tr>'+a.map(function(d){return '<tr><td>'+esc(String(d.created_at||'').slice(0,16))+'</td><td>'+esc(d.wilaya_code)+'</td><td>'+esc(d.decision_status)+'</td><td>'+esc(d.chosen_method||'')+'</td><td>'+esc(d.rationale)+'</td></tr>';}).join('')+'</table>'+raw(h):'<div class="empty">No decisions yet.</div>';
+  }catch(e){show(e.message)}
+}
+
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+async function aiCard(){
+  show('');
+  try{var m=await call('/ai/model');$('ai_res').innerHTML='<pre>'+esc(JSON.stringify(m,null,2))+'</pre>';}
+  catch(e){show(e.message)}
+}
+function aiBlock(code,t,vals,last){
+  var w=WIL.find(function(x){return x.code===code});
+  var name=w?(w.name_en||w.name_fr):code;
+  var h='<div class="card"><h3>'+esc(code)+' '+esc(name)+' - '+esc(t)+' <span class="badge FORECAST">FORECAST</span> <span class="badge">quality: low</span></h3>';
+  var ok=vals.filter(function(x){return x.v!=null});
+  if(!ok.length){return h+'<div class="empty">'+esc((vals[0]&&vals[0].msg)||'No forecast')+'</div></div>';}
+  var nums=ok.map(function(x){return x.v});
+  var lo=Math.min.apply(null,nums),hi=Math.max.apply(null,nums);
+  vals.forEach(function(x,i){
+    if(x.v==null){h+='<div class="empty">'+MON[i]+': no forecast</div>';return;}
+    var pct=(t==='crisis_probability')?x.v*100:(hi===lo?50:(x.v-lo)/(hi-lo)*100);
+    pct=Math.max(3,Math.min(100,pct));
+    var col=(t==='crisis_probability')?(x.v>=0.7?'var(--bad)':(x.v>=0.3?'var(--silt)':'var(--river)')):'var(--river)';
+    h+='<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="width:34px">'+MON[i]+'</span><div class="bar" style="flex:1;height:12px"><b style="width:'+pct.toFixed(1)+'%;background:'+col+'"></b></div><span style="width:70px;text-align:right">'+x.v.toFixed(4)+'</span></div>';
+  });
+  return h+'<div class="empty">'+esc((last&&last.message)||'')+'</div></div>';
+}
+async function runAI(){
+  show('');
+  var t=$('ai_t').value;
+  var codes=[$('ai_w1').value.trim(),$('ai_w2').value.trim()].filter(Boolean).map(function(c){return c.padStart(2,'0');});
+  $('ai_res').innerHTML='Running...';
+  try{
+    var out='';
+    for(var i=0;i<codes.length;i++){
+      var vals=[],last=null;
+      for(var m=1;m<=12;m++){
+        var ym='2027-'+(m<10?'0':'')+m;
+        var r=await call('/ai/predict',{method:'POST',body:{wilaya_code:codes[i],target_variable:t,period:ym}});
+        last=r;vals.push({ym:ym,v:r.predicted_value,msg:r.message});
+      }
+      out+=aiBlock(codes[i],t,vals,last);
+    }
+    $('ai_res').innerHTML=out;
+  }catch(e){$('ai_res').innerHTML='';show(e.message)}
+}
+boot();
+</script>
+<!-- AI-PROFILE-START -->
+<script>
+var PF_AI_CACHE={};
+function pfNum(v){if(v===null||v===undefined)return '-';var n=Number(v);if(isNaN(n))return '-';return n.toFixed(4);}
+function pfPick(a,b){if(a===null||a===undefined)return b;return a;}
+async function pfAILoad(code){
+  if(PF_AI_CACHE[code])return PF_AI_CACHE[code];
+  if(parseInt(code,10)>58){return {ok:false,rows:[],msg:''};}
+  var jobs=[];
+  ['wai','crisis_probability'].forEach(function(t){
+    for(var mo=1;mo<=12;mo++){(function(t,mo){
+      var ym='2027-'+(mo<10?'0':'')+mo;
+      jobs.push(call('/ai/predict',{method:'POST',body:{wilaya_code:code,target_variable:t,period:ym}}).then(function(r){return {t:t,ym:ym,r:r};}));
+    })(t,mo);}
+  });
+  var res=await Promise.all(jobs),rows={},msg='',ok=false;
+  res.forEach(function(x){
+    if(!rows[x.ym])rows[x.ym]={ym:x.ym};
+    rows[x.ym][x.t]=x.r.predicted_value;
+    if(x.r.predicted_value!==null&&x.r.predicted_value!==undefined)ok=true;
+    if(x.r.message)msg=x.r.message;
+  });
+  var list=Object.keys(rows).sort().map(function(k){return rows[k];});
+  var out={ok:ok,rows:list,msg:msg};
+  PF_AI_CACHE[code]=out;
+  return out;
+}
+function pfAIHtml(a){
+  var h='<h3>AI forecast 2027</h3>';
+  if(!a.ok){return h+'<div class="empty">No model forecast for this wilaya (model covers 01-58 only).</div>';}
+  h+='<table><tr><td><b>Month</b></td><td><b>WAI</b></td><td><b>Crisis probability</b></td></tr>';
+  a.rows.forEach(function(r){h+='<tr><td>'+esc(r.ym)+'</td><td>'+pfNum(r.wai)+'</td><td>'+pfNum(r.crisis_probability)+'</td></tr>';});
+  h+='</table><div class="empty">Advisory only. '+esc(a.msg)+'</div>';
+  return h;
+}
+var PF_OLD_OPEN=openProfile;
+openProfile=async function(code){
+  await PF_OLD_OPEN(code);
+  try{
+    var box=$('pbody');
+    var holder=document.createElement('div');
+    holder.id='pf_ai';
+    holder.innerHTML='<h3>AI forecast 2027</h3>Loading...';
+    box.insertBefore(holder,box.children[2]);
+    var a=await pfAILoad(code);
+    if(cur!==code)return;
+    holder.innerHTML=pfAIHtml(a);
+  }catch(e){show(e.message);}
+};
+
+</script>
+<!-- AI-PROFILE-END -->
+</body>
+</html>

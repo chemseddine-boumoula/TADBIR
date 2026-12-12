@@ -1,0 +1,12 @@
+{
+  "wilaya_code": "16",
+  "scenario_id": 1,
+  "allocation_run_id": 1,
+  "title": "Adopt Optimized Equity Allocation for Algiers Summer 2024",
+  "chosen_method": "optimized",
+  "rationale": "Preserves domestic services above 50% floor while mitigating agricultural deficit.",
+  "decided_by": "Wilaya Water Resources Director",
+  "decision_status": "APPROVED",
+  "effective_period_from": "2024-06",
+  "effective_period_to": "2024-08"
+}

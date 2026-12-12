@@ -1,0 +1,16 @@
+{
+  "name": "Algiers Summer Drought Stress Test",
+  "description": "Low inflow with -15% agriculture demand and 10% distribution loss",
+  "scope_type": "wilaya",
+  "wilaya_codes": ["16"],
+  "period_from": "2024-01",
+  "period_to": "2024-12",
+  "inflow_case": "low",
+  "sector_demand_pct_changes": {
+    "agriculture": -15.0,
+    "services": 5.0
+  },
+  "loss_fraction": 0.1,
+  "extra_supply_mm3": 2.0,
+  "supply_cut_mm3": 0.5
+}

@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Value error, not one of 01-69",
+    "details": [
+      {
+        "field": "wilaya_code",
+        "issue": "Value error, not one of 01-69"
+      }
+    ]
+  }
+}

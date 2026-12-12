@@ -1,0 +1,16 @@
+{
+  "wilaya_code": "16",
+  "period_from": "2024-06",
+  "period_to": "2024-08",
+  "methods": ["proportional", "strict_priority", "optimized"],
+  "priority_order": ["services", "industry", "agriculture"],
+  "sector_weights": {
+    "services": 3.0,
+    "industry": 2.0,
+    "agriculture": 1.0
+  },
+  "min_coverage_pct": {
+    "services": 50.0
+  },
+  "equity_weight": 0.5
+}
