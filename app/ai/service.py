@@ -6,7 +6,8 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from app.ai.adapter import AdapterPredictionRequest, ModelAdapter
-from app.ai.registry import build_adapter
+from app.ai.baseline import BaselineAdapter
+from app.ai.mizan_adapter import MizanAdapter
 from app.core.config import get_settings
 from app.core.errors import NotFoundError, ValidationError
 from app.core.periods import parse_year_month
@@ -40,7 +41,10 @@ class AIService:
             self.adapter = adapter
         else:
             settings = get_settings()
-            self.adapter = build_adapter(settings.ai_adapter, available=settings.ai_enabled)
+            if settings.ai_adapter == "mizan":
+                self.adapter = MizanAdapter(csv_path=settings.mizan_forecast_csv)
+            else:
+                self.adapter = BaselineAdapter(available=settings.ai_enabled)
 
     def describe_model(self) -> ModelCard:
         """Return ModelCard metadata for the configured adapter."""

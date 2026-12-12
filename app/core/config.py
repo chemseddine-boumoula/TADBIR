@@ -28,8 +28,9 @@ class Settings(BaseSettings):
     max_csv_size_bytes: int = 10 * 1024 * 1024
     csv_upload_dir: str = "./data/uploads"
     ai_enabled: bool = False
-    ai_adapter: str = "baseline"  # name registered in app/ai/registry.py
     auto_seed_demo: bool = True
+    ai_adapter: str = "baseline"  # "baseline" or "mizan"
+    mizan_forecast_csv: str = "./data/mizan/wilaya_timeline_forecast_ordered.csv"
 
 
 @lru_cache(maxsize=1)

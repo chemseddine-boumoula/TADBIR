@@ -17,6 +17,9 @@ SUPPORTED_AI_TARGETS: tuple[str, ...] = (
 )
 
 
+ALL_AI_TARGETS: tuple[str, ...] = (*SUPPORTED_AI_TARGETS, "wai", "crisis_probability")
+
+
 class ModelCard(BaseModel):
     """Metadata describing the active AI adapter and its operational boundaries."""
 
@@ -46,9 +49,9 @@ class ModelPredictRequest(BaseModel):
     @classmethod
     def _validate_target(cls, value: str) -> str:
         cleaned = value.strip().lower()
-        if cleaned not in SUPPORTED_AI_TARGETS:
+        if cleaned not in ALL_AI_TARGETS:
             raise ValueError(
-                f"Unsupported target_variable '{value}'; allowed: {', '.join(SUPPORTED_AI_TARGETS)}"
+                f"Unsupported target_variable '{value}'; allowed: {', '.join(ALL_AI_TARGETS)}"
             )
         return cleaned
 
