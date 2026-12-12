@@ -20,6 +20,11 @@ npm run dev                    # or: npm run build && npm start
 - `NEXT_PUBLIC_API_URL` – backend origin (the client appends `/api/v1`).
 - `NEXT_PUBLIC_USE_MOCKS` – `false` = real backend, `true` = clearly labelled illustrative fixtures.
 
+## Authentication
+This login gates the **web UI only**. The backend API currently has **no authentication**, so do not expose the backend publicly as is.
+
+Set `ADMIN_USERNAME`, `ADMIN_PASSWORD` and `AUTH_SECRET` (32+ characters) in `.env.local`. The login rate limit is in memory and per instance.
+
 ## Notes
 - All API calls are in `lib/api.ts` (single typed client) + `lib/hooks.ts` (TanStack Query).
 - Shared URL state: `?wilaya=16|all&scenario=<id>` (no scenario = baseline).

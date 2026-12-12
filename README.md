@@ -1,5 +1,8 @@
 # TADBIR Backend
 
+
+vercel link : https://tadbir-aklh.vercel.app/
+
 Backend for TADBIR, a decision support platform for national water resources in Algeria.
 It covers the 69 wilayas, monthly water-balance simulation, scenarios, water-allocation
 comparison, human decision recording, CSV dataset import, and an optional AI adapter.
